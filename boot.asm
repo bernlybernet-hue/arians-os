@@ -10,6 +10,24 @@ start:
     mov sp, 0x7C00
     sti
     cld
+    mov ax, 0x0204      ; BIOS: read 4 sectors
+    mov cx, 0x0002      ; start at sector 2
+    mov dh, 0
+    mov bx, 0x7E00      ; put them right after us
+    int 0x13
+    jc fail
+    jmp kernel
+
+fail:
+    mov ax, 0x0E45      ; show E for error
+    int 0x10
+    hlt
+    jmp fail
+
+times 510-($-$$) db 0
+dw 0xAA55
+
+kernel:
     mov si, welcome
     call print
 
@@ -67,6 +85,11 @@ run:
     call same
     je do_car
 
+    mov si, buffer
+    mov di, cmd_about
+    call same
+    je do_about
+
     cmp byte [buffer], 0
     je prompt
     mov si, unknown
@@ -85,6 +108,11 @@ do_name:
 
 do_car:
     mov si, mycar
+    call print
+    jmp prompt
+
+do_about:
+    mov si, about
     call print
     jmp prompt
 
@@ -132,7 +160,10 @@ myname   db "My creator is Joseph", 13, 10, 0
 cmd_car  db "car", 0
 mycar    db "Otieno", 13, 10, 0
 
-times 510-($-$$) db 0
-dw 0xAA55
+cmd_about db "about", 0
+about    db "Arians OS was built from scratch by Joseph.", 13, 10
+         db "It has outgrown its first 512 bytes!", 13, 10, 0
 
-buffer equ 0x7E00
+times 2560-($-$$) db 0
+
+buffer equ 0x9000

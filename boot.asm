@@ -16,25 +16,25 @@ start:
 prompt:
     mov si, arrow
     call print
-    mov di, buffer          ; where the next letter goes
+    mov di, buffer
 
 read:
     mov ah, 0
-    int 0x16                ; wait for a key
-    cmp al, 13              ; Enter?
+    int 0x16
+    cmp al, 13
     je run
-    cmp al, 8               ; Backspace?
+    cmp al, 8
     je erase
-    cmp al, 32              ; ignore other special keys
+    cmp al, 32
     jb read
-    cmp di, buffer+30       ; line full?
+    cmp di, buffer+30
     je read
-    stosb                   ; remember the letter
-    call putc               ; show it
+    stosb
+    call putc
     jmp read
 
 erase:
-    cmp di, buffer          ; nothing to erase?
+    cmp di, buffer
     je read
     dec di
     mov si, back
@@ -43,7 +43,7 @@ erase:
 
 run:
     mov al, 0
-    stosb                   ; mark the end of the text
+    stosb
     mov si, newline
     call print
 
@@ -57,7 +57,17 @@ run:
     call same
     je do_cls
 
-    cmp byte [buffer], 0    ; empty line?
+    mov si, buffer
+    mov di, cmd_name
+    call same
+    je do_name
+
+    mov si, buffer
+    mov di, cmd_car
+    call same
+    je do_car
+
+    cmp byte [buffer], 0
     je prompt
     mov si, unknown
     call print
@@ -68,12 +78,22 @@ do_hi:
     call print
     jmp prompt
 
+do_name:
+    mov si, myname
+    call print
+    jmp prompt
+
+do_car:
+    mov si, mycar
+    call print
+    jmp prompt
+
 do_cls:
-    mov ax, 0x0003          ; clear the screen
+    mov ax, 0x0003
     int 0x10
     jmp prompt
 
-same:                       ; compare two pieces of text
+same:
     mov al, [si]
     cmp al, [di]
     jne .done
@@ -99,14 +119,18 @@ putc:
     int 0x10
     ret
 
-welcome db "Welcome to Arians OS!", 13, 10, 0
-arrow   db "> ", 0
-back    db 8, " ", 8, 0
-newline db 13, 10, 0
-cmd_hi  db "hi", 0
-cmd_cls db "cls", 0
-hello   db "Hello, I am Arians OS.", 13, 10, 0
-unknown db "Unknown command", 13, 10, 0
+welcome  db "Welcome to Arians OS!", 13, 10, 0
+arrow    db "> ", 0
+back     db 8, " ", 8, 0
+newline  db 13, 10, 0
+cmd_hi   db "hi", 0
+cmd_cls  db "cls", 0
+hello    db "Hello, I am Joseph", 13, 10, 0
+unknown  db "Unknown command", 13, 10, 0
+cmd_name db "name", 0
+myname   db "My creator is Joseph", 13, 10, 0
+cmd_car  db "car", 0
+mycar    db "Otieno", 13, 10, 0
 
 times 510-($-$$) db 0
 dw 0xAA55
